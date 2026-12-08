@@ -1,0 +1,65 @@
+# campus-lost-found-trade
+
+校园失物招领与到期转售平台。以失物招领为主工程，整合商品、审核和线下交易。
+
+**拾物公示 → 到期自动草稿 → 管理员审核上架 → 买家预约 → 线下交付 → 确认完成，保留拾物来源。**
+
+## 当前实现
+
+- FastAPI 后端：期限与保管条件检查、唯一来源草稿、审核、订单、归属异议、来源追溯，统一原账号和 JWT。
+- Vue 3 前端：保留原失物招领页面，新增二手市场、我的交易和转售管理 Demo，调用真实后端。
+- 模型调用链保留，真实 YOLO / YOLO-World / CLIP 权重尚未部署验证。
+- 交易专属聊天、在线支付和商品推荐尚未实现；图片替换、期限调整已有后端接口，尚无前端入口。
+
+## 首次运行（Windows PowerShell）
+
+建议 Python 3.12、Node.js 22.20.0。先克隆仓库，下面命令从仓库根目录执行：
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-backend.txt
+$env:DEBUG = 'true'
+$env:PYTHONUTF8 = '1'
+.venv\Scripts\python.exe scripts/run_backend.py --prepare-only
+.venv\Scripts\python.exe scripts/seed_trade_demo.py
+.venv\Scripts\python.exe scripts/seed_trade_showcase.py
+.venv\Scripts\python.exe scripts/run_backend.py --port 8000
+```
+
+启动器首次生成本机 `.env` 和随机 JWT 密钥并迁移数据库。演示账号密码保存在 `.local/trade-demo-accounts.json`，每个人独立生成，不随仓库共享。本地演示使用 SQLite，正式 MySQL 配置见后端文档。
+
+另开终端，进入仓库根目录后执行：
+
+```powershell
+Set-Location web
+npm.cmd ci --no-audit --no-fund
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+- 前端：http://127.0.0.1:5175/#/market
+- 接口文档：http://127.0.0.1:8000/docs
+- 演示物品为虚构数据，操作会保存到数据库；脚本重复执行不重置已有记录。
+
+## 文档
+
+- [前端 README](web/readme_frontend.md)
+- [后端入口](README.backend.md) / [接口与部署](docs/backend-integration.md)
+- [Demo 体验](docs/frontend-demo.md)
+- [团队协作：commit、push 与 Pull Request](CONTRIBUTING.md)
+- [开发与验证记录](docs/implementation-progress.md)
+- [OpenAPI](docs/openapi.json)
+
+部分交接文档中的 E 盘路径是维护者本机位置，其他成员请替换成自己的克隆路径。
+
+## 验证与上传范围
+
+此前本地已完成后端回归、真实 MySQL 定向验证、前端类型检查、构建和 HTTP 联调，具体结果见开发记录；浏览器视觉验收和云端部署尚未完成。GitHub CI 结果以 Actions 页面为准。
+
+仓库包含源码、迁移、测试、依赖声明、配置模板和文档，不包含 `.env`、账号密码、数据库、上传图片、模型权重、虚拟环境、`node_modules` 和构建产物。上游论文图、导出样例和旧验收附件也不进入本项目首个提交。
+
+## 开源来源
+
+- 主工程：[chtgogogo/campus-lost-found-system](https://github.com/chtgogogo/campus-lost-found-system)，参考版本 `7a59cb18c22f1027c47c81ed48469540730d6432`。
+- 交易参考：[Ringo538/campus-secondhand-platform](https://github.com/Ringo538/campus-secondhand-platform)，参考版本 `361db1c1260d8eea385ee653cbafaeb69af447fd`。
+
+保留原 [LICENSE](LICENSE) 和 [第三方许可说明](docs/third-party-notices.md)。本仓库从整合后的源码快照开始记录；原作者贡献不因新建仓库而改变，项目报告应区分复用与新增实现。

@@ -1,0 +1,70 @@
+# 原失物招领前端 + 到期转售 Demo
+
+主工程：`E:\CodexWork\campus-lost-found-trade`，前端位于 `web`。本 Demo 调用真实后端和本地 SQLite，所有演示商品为虚构物品，图片为示意插图。
+
+## 现在打开
+
+- 页面：http://127.0.0.1:5175/#/market
+- 后端接口文档：http://127.0.0.1:8000/docs
+- 未登录会跳转登录页。账号和随机密码保存在本机 [trade-demo-accounts.json](../.local/trade-demo-accounts.json)，不要将该文件提交到 Git。
+
+| 身份 | 登录学号 | 体验内容 |
+|---|---|---|
+| 买家 | `trade_demo_buyer` | 浏览、预约购买、取消或确认收到物品、提交归属异议 |
+| 管理员 | `trade_demo_admin` | 草稿编辑、审核上架、下架、归属核验 |
+| 拾得者/交付负责人 | `trade_demo_finder` | 拾物流转记录和需要交付的订单 |
+
+登录使用上述学号及账号文件中对应的 `password`，不能任意填写。切换身份可退出登录，也可用两个浏览器窗口分别登录。
+
+## 建议演示顺序
+
+1. 买家进入「二手市场」，查看墨绿书包和深蓝耳机；打开详情查看价格及来源拾物编号。
+2. 预约一件物品，进入「我的交易」查看订单。取消后物品恢复在售；确认收到物品后交易完成，商品不再出现在在售列表。
+3. 管理员进入「转售管理」，默认显示待审雨伞。点击「编辑与审核」，填写售价及虚构演示处置依据，选择交付负责人，勾选两项核查，然后审核上架。
+4. 买家刷新市场，即可看到审核后的雨伞。管理员还可切换「全部商品」检查来源记录。
+5. 拾得者进入「我的交易 → 拾物流转记录」，查看仍在公示的保温杯、待审/在售/已售物品的不同阶段。
+6. 可选：买家在商品详情点击「这是我的遗失物品」提交演示证据；管理员在「转售管理 → 归属异议」处理。未成交商品会冻结，驳回后恢复适用状态；认定归属成立后停止交易，等待归还交接。
+
+页面操作会保存到数据库，刷新不会重置。现有脚本只补充缺失的演示记录，不会把已售商品或已审核草稿自动恢复。
+
+原公示栏、发布、匹配、站内消息和交接页面仍可使用。交易专属聊天、在线支付、前端图片替换、公示期限调整尚未加入本次 Demo；线下交付需要自行安排。
+
+## 重新启动
+
+交付时前后端已在本机运行。若页面打不开，可分别在两个 PowerShell 终端启动；端口已占用时不要重复启动。
+
+后端：
+
+```powershell
+Set-Location E:\CodexWork\campus-lost-found-trade
+$env:DEBUG = 'true'
+$env:PYTHONUTF8 = '1'
+.venv\Scripts\python.exe scripts/run_backend.py --port 8000
+```
+
+前端：
+
+```powershell
+Set-Location E:\CodexWork\campus-lost-found-trade\web
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+已安装依赖，无需为当前演示重新安装。Vite 将 `/api` 和 `/uploads` 转发到 `127.0.0.1:8000`。前端端口固定为 5175。
+
+首次在新的本地数据库准备样例时，先按后端说明初始化数据库，再执行：
+
+```powershell
+Set-Location E:\CodexWork\campus-lost-found-trade
+$env:DEBUG = 'true'
+$env:PYTHONUTF8 = '1'
+.venv\Scripts\python.exe scripts/seed_trade_demo.py
+.venv\Scripts\python.exe scripts/seed_trade_showcase.py
+```
+
+展示脚本只允许本地 SQLite。当前后台日志位于 `.local/frontend.stdout.log`、`.local/frontend.stderr.log` 和 `.local/backend.*.log`。
+
+## 验证与边界
+
+已通过 Vue TypeScript 类型检查、Vite 生产构建和现有 8 项前端测试。通过 5175 代理实际验证了登录、图片、搜索、无价格草稿保存、权限隔离、下单取消、流转记录和异议查询。
+
+浏览器自动化宿主不可用，原生浏览器控制也未成功，本轮未完成实际点击和视觉验收。当前样例可直接打开体验；真实模型权重和云服务器部署仍属于后续工作。

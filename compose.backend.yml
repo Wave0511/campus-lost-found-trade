@@ -1,0 +1,40 @@
+name: campus-lost-found-trade
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: lostfound
+      MYSQL_USER: lf
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      DATABASE_URL: mysql+pymysql://lf:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}@mysql:3306/lostfound
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      ADMIN_APPLY_CODE: ${ADMIN_APPLY_CODE:-}
+      DEBUG: "false"
+      REDIS_ENABLED: "false"
+      RECOGNITION_WORKER_ENABLED: "true"
+      CLAIM_PERIOD_DAYS: ${CLAIM_PERIOD_DAYS:-90}
+      CIRCULATION_WORKER_ENABLED: "true"
+      CIRCULATION_INTERVAL_SECONDS: ${CIRCULATION_INTERVAL_SECONDS:-300}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+volumes:
+  mysql_data:
+  uploads:
